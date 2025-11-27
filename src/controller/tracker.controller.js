@@ -65,11 +65,6 @@ const createTracker = async (req, res) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    if (inputDate < today) {
-      return res.status(400).json({
-        message: "You cannot create a tracker for a previous day.",
-      });
-    }
 
     // 🔍 1️⃣ Check if tracker already exists for this trainer+trainee+date
     let existingTracker = await Tracker.findOne({
@@ -78,6 +73,11 @@ const createTracker = async (req, res) => {
       tracker_date: inputDate,
     });
 
+    if (!existingTracker&&inputDate < today ) {
+      return res.status(400).json({
+        message: "You cannot create a tracker for a previous day.",
+      });
+    }
     // 🟦 2️⃣ If tracker exists → just add questions to it
     if (existingTracker) {
       const questionDocs = trackers.map((q) => ({
@@ -96,7 +96,7 @@ const createTracker = async (req, res) => {
       });
     }
 
-    // 🟩 3️⃣ If tracker does NOT exist → create new tracker
+
     const newTracker = await Tracker.create({
       trainer_id,
       trainee_id,
